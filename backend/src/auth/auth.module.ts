@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller.js';
+import { AuthGuard } from './auth.guard.js';
 import { AuthService, TOKEN_LIFETIME_SECONDS } from './auth.service.js';
 import { createDemoUsersRepository } from './demo-users.js';
 import { getJwtSecret } from './jwt-secret.js';
@@ -22,6 +23,7 @@ import { UsersRepository } from './users.repository.js';
     PasswordService,
     TokenService,
     AuthService,
+    AuthGuard,
     {
       provide: UsersRepository,
       useFactory: (passwordService: PasswordService) =>
@@ -29,5 +31,6 @@ import { UsersRepository } from './users.repository.js';
       inject: [PasswordService],
     },
   ],
+  exports: [AuthGuard, TokenService],
 })
 export class AuthModule {}
