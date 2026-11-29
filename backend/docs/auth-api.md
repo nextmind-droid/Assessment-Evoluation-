@@ -68,6 +68,10 @@ Example when the email is invalid and the password is missing:
 
 `message` is a list of text messages.
 
+### Too many attempts: 429
+
+Login is limited to 5 attempts per minute per address. After that, the API returns status 429 until the minute is over. Show the user a message like "Too many attempts, please wait a minute and try again." Only the login endpoint has this limit.
+
 ## 2. Current user
 
 GET /auth/me
@@ -100,8 +104,8 @@ Status 401 is returned when the Authorization header is missing, is not in the `
 
 ## Not built yet
 
-- Role-based protection (for example "faculty only" or "admin only" endpoints)
 - Forgot password and reset password
+- Endpoints that use role-based protection (the role guard exists, but no endpoint uses it yet)
 
 ## Demo accounts
 
