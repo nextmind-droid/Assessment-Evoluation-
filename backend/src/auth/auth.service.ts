@@ -52,6 +52,14 @@ export class AuthService {
     };
   }
 
+  async getProfile(userId: string): Promise<LoginResult['user']> {
+    const user = await this.usersRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+    return { name: user.name, email: user.email, role: user.role };
+  }
+
   private getDummyHash(): Promise<string> {
     this.dummyHash ??= this.passwordService.hash('not-a-real-password');
     return this.dummyHash;
