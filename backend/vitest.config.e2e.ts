@@ -10,6 +10,7 @@ export default defineConfig({
     env: {
       JWT_SECRET: 'e2e-test-secret-not-for-real-use-0123456789',
       DEMO_USER_PASSWORD: 'e2e-demo-password',
+      LOGIN_RATE_LIMIT: '1000',
     },
   },
 });

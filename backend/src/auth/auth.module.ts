@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthController } from './auth.controller.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService, TOKEN_LIFETIME_SECONDS } from './auth.service.js';
@@ -15,6 +16,16 @@ import { UsersRepository } from './users.repository.js';
       useFactory: () => ({
         secret: getJwtSecret(),
         signOptions: { expiresIn: TOKEN_LIFETIME_SECONDS },
+      }),
+    }),
+    ThrottlerModule.forRootAsync({
+      useFactory: () => ({
+        throttlers: [
+          {
+            ttl: 60000,
+            limit: Number(process.env.LOGIN_RATE_LIMIT ?? '5'),
+          },
+        ],
       }),
     }),
   ],
