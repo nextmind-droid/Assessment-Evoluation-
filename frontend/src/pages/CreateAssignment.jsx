@@ -1,9 +1,7 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 
 function CreateAssignment() {
-  const [subjects, setSubjects] = useState([]);
-
   const [assignment, setAssignment] = useState({
     title: "",
     subject: "",
@@ -16,16 +14,6 @@ function CreateAssignment() {
   const [file, setFile] = useState(null);
   const [created, setCreated] = useState(false);
 
-  // Load subjects added by Admin
-  useEffect(() => {
-    const savedSubjects = JSON.parse(
-      localStorage.getItem("subjects") || "[]"
-    );
-
-    setSubjects(savedSubjects);
-  }, []);
-
-  // Handle input changes
   const handleChange = (e) => {
     setAssignment({
       ...assignment,
@@ -35,14 +23,8 @@ function CreateAssignment() {
     setCreated(false);
   };
 
-  // Save assignment details
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (subjects.length === 0) {
-      alert("Please ask Admin to add subjects first.");
-      return;
-    }
 
     try {
       const savedAssignments = JSON.parse(
@@ -51,6 +33,7 @@ function CreateAssignment() {
 
       const newAssignment = {
         ...assignment,
+        subject: assignment.subject.trim(),
         id: Date.now(),
         fileName: file ? file.name : ""
       };
@@ -99,37 +82,18 @@ function CreateAssignment() {
           />
 
           <label style={styles.label}>
-            Select Subject
+            Subject Name
           </label>
 
-          <select
+          <input
+            type="text"
             name="subject"
+            placeholder="Enter subject name"
             value={assignment.subject}
             onChange={handleChange}
             style={styles.input}
             required
-          >
-            <option value="">-- Select Subject --</option>
-
-            {subjects.map((subject, index) => (
-              <option
-                key={subject.id || index}
-                value={subject.subjectName}
-              >
-                {subject.subjectName}
-                {subject.subjectCode
-                  ? ` (${subject.subjectCode})`
-                  : ""}
-              </option>
-            ))}
-          </select>
-
-          {subjects.length === 0 && (
-            <p style={styles.warning}>
-              No subjects available. Please ask Admin to add
-              subjects in Manage Subjects.
-            </p>
-          )}
+          />
 
           <label style={styles.label}>
             Description
@@ -206,14 +170,7 @@ function CreateAssignment() {
             </p>
           )}
 
-          <button
-            type="submit"
-            style={{
-              ...styles.button,
-              opacity: subjects.length === 0 ? 0.6 : 1
-            }}
-            disabled={subjects.length === 0}
-          >
+          <button type="submit" style={styles.button}>
             Create Assignment
           </button>
 
@@ -223,29 +180,12 @@ function CreateAssignment() {
           <div style={styles.success}>
             <h3>Assignment Created Successfully!</h3>
 
-            <p>
-              <b>Title:</b> {assignment.title}
-            </p>
-
-            <p>
-              <b>Subject:</b> {assignment.subject}
-            </p>
-
-            <p>
-              <b>Assigned Date:</b> {assignment.assignedDate}
-            </p>
-
-            <p>
-              <b>Deadline:</b> {assignment.deadline}
-            </p>
-
-            <p>
-              <b>Maximum Marks:</b> {assignment.maxMarks}
-            </p>
-
-            <p>
-              <b>Attachment:</b> {file ? file.name : "No file"}
-            </p>
+            <p><b>Title:</b> {assignment.title}</p>
+            <p><b>Subject:</b> {assignment.subject}</p>
+            <p><b>Assigned Date:</b> {assignment.assignedDate}</p>
+            <p><b>Deadline:</b> {assignment.deadline}</p>
+            <p><b>Maximum Marks:</b> {assignment.maxMarks}</p>
+            <p><b>Attachment:</b> {file ? file.name : "No file"}</p>
           </div>
         )}
 
@@ -295,8 +235,7 @@ const styles = {
     marginTop: "7px",
     border: "1px solid #cbd5e1",
     borderRadius: "8px",
-    boxSizing: "border-box",
-    background: "white"
+    boxSizing: "border-box"
   },
 
   textarea: {
@@ -326,12 +265,6 @@ const styles = {
   fileName: {
     color: "#4338ca",
     fontSize: "13px"
-  },
-
-  warning: {
-    color: "#dc2626",
-    fontSize: "13px",
-    marginTop: "8px"
   },
 
   success: {
