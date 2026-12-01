@@ -39,6 +39,7 @@ function App() {
 
   const handleForgotPassword = (e) => {
     e.preventDefault();
+
     alert(
       "Password reset functionality will be connected to the backend."
     );
