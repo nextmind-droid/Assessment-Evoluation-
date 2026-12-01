@@ -29,6 +29,59 @@ function FacultyDashboard({ email }) {
 
   const recentSubmissions = [...submissions].reverse().slice(0, 4);
 
+  // Group assignments according to subject
+  const groupedAssignments = assignments.reduce((groups, assignment) => {
+    const subject = assignment.subject || "Subject not specified";
+
+    if (!groups[subject]) {
+      groups[subject] = [];
+    }
+
+    groups[subject].push(assignment);
+
+    return groups;
+  }, {});
+
+  // Find the subject of each submission
+  const getSubmissionSubject = (submission) => {
+    const relatedAssignment = assignments.find(
+      (assignment) =>
+        String(assignment.id) === String(submission.assignmentId)
+    );
+
+    if (relatedAssignment) {
+      return relatedAssignment.subject || "Subject not specified";
+    }
+
+    if (submission.subject) {
+      return submission.subject;
+    }
+
+    // Fallback for older submissions
+    const matchingAssignment = assignments.find(
+      (assignment) =>
+        assignment.title === submission.assignmentTitle
+    );
+
+    return matchingAssignment?.subject || "Subject not specified";
+  };
+
+  // Group recent submissions according to subject
+  const groupedSubmissions = recentSubmissions.reduce(
+    (groups, submission) => {
+      const subject = getSubmissionSubject(submission);
+
+      if (!groups[subject]) {
+        groups[subject] = [];
+      }
+
+      groups[subject].push(submission);
+
+      return groups;
+    },
+    {}
+  );
+
   if (showAssignment) {
     return (
       <div>
@@ -197,12 +250,14 @@ function FacultyDashboard({ email }) {
           </div>
         </section>
 
+        {/* SUBJECT-WISE ASSIGNMENTS */}
         <section className="faculty-section">
           <div className="faculty-section-heading">
             <div>
-              <h2>Assignment Overview</h2>
-              <p>Assignments created by faculty</p>
+              <h2>Subject-wise Assignment Overview</h2>
+              <p>Assignments arranged separately by subject</p>
             </div>
+
             <button
               className="faculty-view-button"
               onClick={() => setShowAssignment(true)}
@@ -211,42 +266,80 @@ function FacultyDashboard({ email }) {
             </button>
           </div>
 
-          <div className="faculty-assignment-list">
-            {assignments.length > 0 ? (
-              assignments.map((assignment, index) => (
+          {Object.keys(groupedAssignments).length > 0 ? (
+            Object.entries(groupedAssignments)
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([subject, subjectAssignments]) => (
                 <div
-                  className="faculty-assignment-row"
-                  key={assignment.id || index}
+                  key={subject}
+                  style={{ marginBottom: "25px" }}
                 >
-                  <div className="faculty-assignment-icon">📄</div>
-                  <div className="faculty-assignment-details">
-                    <strong>{assignment.title || "Untitled Assignment"}</strong>
-                    <span>{assignment.subject || "Subject not specified"}</span>
-                  </div>
-                  <div className="faculty-deadline">
-                    <small>Deadline</small>
-                    <strong>{assignment.deadline || "Not specified"}</strong>
+                  <h3
+                    style={{
+                      color: "#5b21b6",
+                      background: "#ede9fe",
+                      padding: "13px 18px",
+                      borderRadius: "10px",
+                      marginBottom: "10px"
+                    }}
+                  >
+                    📚 {subject}
+                    <span
+                      style={{
+                        float: "right",
+                        fontSize: "13px",
+                        fontWeight: "normal"
+                      }}
+                    >
+                      {subjectAssignments.length} Assignments
+                    </span>
+                  </h3>
+
+                  <div className="faculty-assignment-list">
+                    {subjectAssignments.map((assignment, index) => (
+                      <div
+                        className="faculty-assignment-row"
+                        key={assignment.id || index}
+                      >
+                        <div className="faculty-assignment-icon">📄</div>
+
+                        <div className="faculty-assignment-details">
+                          <strong>
+                            {assignment.title || "Untitled Assignment"}
+                          </strong>
+                          <span>{subject}</span>
+                        </div>
+
+                        <div className="faculty-deadline">
+                          <small>Deadline</small>
+                          <strong>
+                            {assignment.deadline || "Not specified"}
+                          </strong>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               ))
-            ) : (
-              <div className="faculty-empty">
-                <span>📭</span>
-                <p>No assignments created yet.</p>
-                <button onClick={() => setShowAssignment(true)}>
-                  Create Your First Assignment
-                </button>
-              </div>
-            )}
-          </div>
+          ) : (
+            <div className="faculty-empty">
+              <span>📭</span>
+              <p>No assignments created yet.</p>
+              <button onClick={() => setShowAssignment(true)}>
+                Create Your First Assignment
+              </button>
+            </div>
+          )}
         </section>
 
+        {/* SUBJECT-WISE RECENT SUBMISSIONS */}
         <section className="faculty-section">
           <div className="faculty-section-heading">
             <div>
-              <h2>Recent Submissions</h2>
-              <p>Latest anonymous student submissions</p>
+              <h2>Subject-wise Recent Submissions</h2>
+              <p>Latest anonymous submissions arranged by subject</p>
             </div>
+
             <button
               className="faculty-view-button"
               onClick={() => setShowSubmissions(true)}
@@ -255,40 +348,64 @@ function FacultyDashboard({ email }) {
             </button>
           </div>
 
-          <div className="faculty-submission-list">
-            {recentSubmissions.length > 0 ? (
-              recentSubmissions.map((submission, index) => (
+          {Object.keys(groupedSubmissions).length > 0 ? (
+            Object.entries(groupedSubmissions)
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([subject, subjectSubmissions]) => (
                 <div
-                  className="faculty-submission-row"
-                  key={submission.id || index}
+                  key={subject}
+                  style={{ marginBottom: "25px" }}
                 >
-                  <div className="faculty-submission-icon">📎</div>
-
-                  <div className="faculty-submission-details">
-                    <strong>
-                      {submission.assignmentTitle || "Assignment Submission"}
-                    </strong>
-                    <span>{submission.fileName || "Submitted file"}</span>
-                  </div>
-
-                  <span
-                    className={
-                      submission.status === "Evaluated"
-                        ? "faculty-status evaluated"
-                        : "faculty-status pending"
-                    }
+                  <h3
+                    style={{
+                      color: "#5b21b6",
+                      background: "#ede9fe",
+                      padding: "13px 18px",
+                      borderRadius: "10px",
+                      marginBottom: "10px"
+                    }}
                   >
-                    {submission.status || "Submitted"}
-                  </span>
+                    📚 {subject}
+                  </h3>
+
+                  <div className="faculty-submission-list">
+                    {subjectSubmissions.map((submission, index) => (
+                      <div
+                        className="faculty-submission-row"
+                        key={submission.id || index}
+                      >
+                        <div className="faculty-submission-icon">📎</div>
+
+                        <div className="faculty-submission-details">
+                          <strong>
+                            {submission.assignmentTitle ||
+                              "Assignment Submission"}
+                          </strong>
+                          <span>
+                            {submission.fileName || "Submitted file"}
+                          </span>
+                        </div>
+
+                        <span
+                          className={
+                            submission.status === "Evaluated"
+                              ? "faculty-status evaluated"
+                              : "faculty-status pending"
+                          }
+                        >
+                          {submission.status || "Submitted"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))
-            ) : (
-              <div className="faculty-empty">
-                <span>📭</span>
-                <p>No submissions received yet.</p>
-              </div>
-            )}
-          </div>
+          ) : (
+            <div className="faculty-empty">
+              <span>📭</span>
+              <p>No submissions received yet.</p>
+            </div>
+          )}
         </section>
       </main>
     </div>
