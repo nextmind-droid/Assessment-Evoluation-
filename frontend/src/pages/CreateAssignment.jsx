@@ -1,7 +1,9 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 function CreateAssignment() {
+  const [subjects, setSubjects] = useState([]);
+
   const [assignment, setAssignment] = useState({
     title: "",
     subject: "",
@@ -13,6 +15,15 @@ function CreateAssignment() {
 
   const [file, setFile] = useState(null);
   const [created, setCreated] = useState(false);
+
+  // Load subjects added by Admin
+  useEffect(() => {
+    const savedSubjects = JSON.parse(
+      localStorage.getItem("subjects") || "[]"
+    );
+
+    setSubjects(savedSubjects);
+  }, []);
 
   // Handle input changes
   const handleChange = (e) => {
@@ -27,6 +38,11 @@ function CreateAssignment() {
   // Save assignment details
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (subjects.length === 0) {
+      alert("Please ask Admin to add subjects first.");
+      return;
+    }
 
     try {
       const savedAssignments = JSON.parse(
@@ -47,7 +63,6 @@ function CreateAssignment() {
       );
 
       setCreated(true);
-
       alert("Assignment created successfully!");
 
     } catch (error) {
@@ -84,18 +99,37 @@ function CreateAssignment() {
           />
 
           <label style={styles.label}>
-            Subject
+            Select Subject
           </label>
 
-          <input
-            type="text"
+          <select
             name="subject"
-            placeholder="Enter subject name"
             value={assignment.subject}
             onChange={handleChange}
             style={styles.input}
             required
-          />
+          >
+            <option value="">-- Select Subject --</option>
+
+            {subjects.map((subject, index) => (
+              <option
+                key={subject.id || index}
+                value={subject.subjectName}
+              >
+                {subject.subjectName}
+                {subject.subjectCode
+                  ? ` (${subject.subjectCode})`
+                  : ""}
+              </option>
+            ))}
+          </select>
+
+          {subjects.length === 0 && (
+            <p style={styles.warning}>
+              No subjects available. Please ask Admin to add
+              subjects in Manage Subjects.
+            </p>
+          )}
 
           <label style={styles.label}>
             Description
@@ -172,7 +206,14 @@ function CreateAssignment() {
             </p>
           )}
 
-          <button type="submit" style={styles.button}>
+          <button
+            type="submit"
+            style={{
+              ...styles.button,
+              opacity: subjects.length === 0 ? 0.6 : 1
+            }}
+            disabled={subjects.length === 0}
+          >
             Create Assignment
           </button>
 
@@ -213,7 +254,6 @@ function CreateAssignment() {
   );
 }
 
-// Page styling
 const styles = {
   container: {
     minHeight: "100vh",
@@ -255,7 +295,8 @@ const styles = {
     marginTop: "7px",
     border: "1px solid #cbd5e1",
     borderRadius: "8px",
-    boxSizing: "border-box"
+    boxSizing: "border-box",
+    background: "white"
   },
 
   textarea: {
@@ -285,6 +326,12 @@ const styles = {
   fileName: {
     color: "#4338ca",
     fontSize: "13px"
+  },
+
+  warning: {
+    color: "#dc2626",
+    fontSize: "13px",
+    marginTop: "8px"
   },
 
   success: {
