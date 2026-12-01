@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import CreateAssignment from "./CreateAssignment";
 import AnonymousSubmissions from "./AnonymousSubmissions";
 
-function FacultyDashboard() {
+function FacultyDashboard({ email }) {
   const [showAssignment, setShowAssignment] = useState(false);
   const [showSubmissions, setShowSubmissions] = useState(false);
   const [assignments, setAssignments] = useState([]);
@@ -38,7 +38,6 @@ function FacultyDashboard() {
         >
           ← Back to Faculty Dashboard
         </button>
-
         <CreateAssignment />
       </div>
     );
@@ -81,7 +80,6 @@ function FacultyDashboard() {
 
   return (
     <div className="faculty-layout">
-
       <aside className="faculty-sidebar">
         <div className="faculty-brand">
           <div className="faculty-brand-icon">AA</div>
@@ -124,7 +122,6 @@ function FacultyDashboard() {
       </aside>
 
       <main className="faculty-main">
-
         <header className="faculty-header">
           <div>
             <h1>Faculty Dashboard</h1>
@@ -135,7 +132,7 @@ function FacultyDashboard() {
             <div className="faculty-profile-icon">F</div>
             <div>
               <strong>Faculty Member</strong>
-              <small>Faculty Portal</small>
+              <small>{email || "Faculty Portal"}</small>
             </div>
           </div>
         </header>
@@ -217,7 +214,10 @@ function FacultyDashboard() {
           <div className="faculty-assignment-list">
             {assignments.length > 0 ? (
               assignments.map((assignment, index) => (
-                <div className="faculty-assignment-row" key={assignment.id || index}>
+                <div
+                  className="faculty-assignment-row"
+                  key={assignment.id || index}
+                >
                   <div className="faculty-assignment-icon">📄</div>
                   <div className="faculty-assignment-details">
                     <strong>{assignment.title || "Untitled Assignment"}</strong>
@@ -290,7 +290,6 @@ function FacultyDashboard() {
             )}
           </div>
         </section>
-
       </main>
     </div>
   );
