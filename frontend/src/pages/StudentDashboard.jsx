@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import StudentSubmission from "./StudentSubmission";
 
-function StudentDashboard() {
+function StudentDashboard({ email }) {
   const [assignments, setAssignments] = useState([]);
   const [submissions, setSubmissions] = useState([]);
   const [selectedAssignment, setSelectedAssignment] = useState(null);
@@ -66,6 +66,7 @@ function StudentDashboard() {
   return (
     <div className="student-layout">
 
+      {/* Sidebar */}
       <aside className="student-sidebar">
         <div className="student-brand">
           <div className="student-brand-icon">AA</div>
@@ -79,7 +80,9 @@ function StudentDashboard() {
 
         <button
           className="student-sidebar-link active"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() =>
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }
         >
           🏠 Dashboard
         </button>
@@ -114,23 +117,29 @@ function StudentDashboard() {
         </div>
       </aside>
 
+      {/* Main Content */}
       <main className="student-main">
 
+        {/* Header */}
         <header className="student-header">
           <div>
             <h1>Student Dashboard</h1>
-            <p>View assignments, submit work and track your results.</p>
+            <p>
+              View assignments, submit work and track your results.
+            </p>
           </div>
 
+          {/* Student Profile with Login Email */}
           <div className="student-profile">
             <div className="student-profile-icon">S</div>
             <div>
               <strong>Student</strong>
-              <small>Student Portal</small>
+              <small>{email}</small>
             </div>
           </div>
         </header>
 
+        {/* Welcome Section */}
         <section className="student-welcome">
           <div>
             <h2>Welcome Back, Student! 👋</h2>
@@ -138,9 +147,11 @@ function StudentDashboard() {
               Stay on track with your assignments and keep learning.
             </p>
           </div>
+
           <div className="student-welcome-icon">🎓</div>
         </section>
 
+        {/* Academic Overview */}
         <section className="student-section">
           <div className="student-section-heading">
             <div>
@@ -150,6 +161,7 @@ function StudentDashboard() {
           </div>
 
           <div className="student-stats-grid">
+
             <div className="student-stat-card">
               <div className="student-stat-icon purple">📚</div>
               <p>Total Assignments</p>
@@ -173,10 +185,15 @@ function StudentDashboard() {
               <p>Published Results</p>
               <h2>{evaluatedSubmissions.length}</h2>
             </div>
+
           </div>
         </section>
 
-        <section className="student-section" id="student-assignments">
+        {/* My Assignments */}
+        <section
+          className="student-section"
+          id="student-assignments"
+        >
           <div className="student-section-heading">
             <div>
               <h2>My Assignments</h2>
@@ -195,9 +212,14 @@ function StudentDashboard() {
                 const submitted = isSubmitted(item.id);
 
                 return (
-                  <div className="student-assignment-card" key={item.id}>
+                  <div
+                    className="student-assignment-card"
+                    key={item.id}
+                  >
                     <div className="student-card-top">
-                      <div className="student-assignment-icon">📝</div>
+                      <div className="student-assignment-icon">
+                        📝
+                      </div>
 
                       <span
                         className={
@@ -247,7 +269,9 @@ function StudentDashboard() {
                       className="student-submit-button"
                       onClick={() => setSelectedAssignment(item)}
                     >
-                      {submitted ? "View / Resubmit →" : "Submit Assignment →"}
+                      {submitted
+                        ? "View / Resubmit →"
+                        : "Submit Assignment →"}
                     </button>
                   </div>
                 );
@@ -256,7 +280,11 @@ function StudentDashboard() {
           )}
         </section>
 
-        <section className="student-section" id="student-deadlines">
+        {/* Upcoming Deadlines */}
+        <section
+          className="student-section"
+          id="student-deadlines"
+        >
           <div className="student-section-heading">
             <div>
               <h2>Upcoming Deadlines</h2>
@@ -267,17 +295,26 @@ function StudentDashboard() {
           <div className="student-deadline-card">
             {upcomingAssignments.length > 0 ? (
               upcomingAssignments.map((item) => (
-                <div className="student-deadline-row" key={item.id}>
-                  <div className="student-deadline-icon">⏰</div>
+                <div
+                  className="student-deadline-row"
+                  key={item.id}
+                >
+                  <div className="student-deadline-icon">
+                    ⏰
+                  </div>
 
                   <div className="student-deadline-details">
                     <strong>{item.title}</strong>
-                    <span>{item.subject || "Subject not specified"}</span>
+                    <span>
+                      {item.subject || "Subject not specified"}
+                    </span>
                   </div>
 
                   <div className="student-deadline-date">
                     <small>Due date</small>
-                    <strong>{item.deadline || "Not specified"}</strong>
+                    <strong>
+                      {item.deadline || "Not specified"}
+                    </strong>
                   </div>
 
                   <button
@@ -296,7 +333,11 @@ function StudentDashboard() {
           </div>
         </section>
 
-        <section className="student-section" id="student-results">
+        {/* Results and Feedback */}
+        <section
+          className="student-section"
+          id="student-results"
+        >
           <div className="student-section-heading">
             <div>
               <h2>My Results & Feedback</h2>
@@ -321,9 +362,15 @@ function StudentDashboard() {
                 );
 
                 return (
-                  <div className="student-result-card" key={item.id}>
+                  <div
+                    className="student-result-card"
+                    key={item.id}
+                  >
                     <div className="student-result-heading">
-                      <div className="student-result-icon">🏆</div>
+                      <div className="student-result-icon">
+                        🏆
+                      </div>
+
                       <span className="student-status evaluated">
                         Evaluated
                       </span>
@@ -353,7 +400,8 @@ function StudentDashboard() {
                     </p>
 
                     <p className="student-evaluation-date">
-                      Evaluation Date: {item.evaluatedAt || "Not available"}
+                      Evaluation Date:{" "}
+                      {item.evaluatedAt || "Not available"}
                     </p>
                   </div>
                 );
